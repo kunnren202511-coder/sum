@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>マーケティング予算配分ツール</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --color-background-primary:#ffffff;
+  --color-background-secondary:#f5f5f4;
+  --color-background-tertiary:#eeede9;
+  --color-background-info:#e6f1fb;
+  --color-background-success:#eaf3de;
+  --color-background-danger:#fcebeb;
+  --color-text-primary:#1a1a1a;
+  --color-text-secondary:#6b6b6b;
+  --color-text-tertiary:#9e9e9e;
+  --color-text-success:#3b6d11;
+  --color-text-danger:#a32d2d;
+  --color-text-info:#185fa5;
+  --color-border-tertiary:rgba(0,0,0,0.12);
+  --color-border-secondary:rgba(0,0,0,0.22);
+  --color-border-primary:rgba(0,0,0,0.32);
+  --font-sans:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --font-mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;
+  --border-radius-md:8px;
+  --border-radius-lg:12px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --color-background-primary:#1c1c1c;
+    --color-background-secondary:#2a2a2a;
+    --color-background-tertiary:#333333;
+    --color-background-info:#0c2a45;
+    --color-background-success:#173404;
+    --color-background-danger:#501313;
+    --color-text-primary:#e8e8e8;
+    --color-text-secondary:#a0a0a0;
+    --color-text-tertiary:#666666;
+    --color-text-success:#97c459;
+    --color-text-danger:#f09595;
+    --color-text-info:#85b7eb;
+    --color-border-tertiary:rgba(255,255,255,0.1);
+    --color-border-secondary:rgba(255,255,255,0.2);
+    --color-border-primary:rgba(255,255,255,0.32);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);background:var(--color-background-tertiary);color:var(--color-text-primary);min-height:100vh;padding:24px 16px;}
+.container{max-width:860px;margin:0 auto;background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:24px;}
+h1{font-size:16px;font-weight:500;color:var(--color-text-primary);margin-bottom:20px;padding-bottom:14px;border-bottom:0.5px solid var(--color-border-tertiary);}
+.tabs{display:flex;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.25rem;}
+.tab{padding:8px 18px;font-size:13px;cursor:pointer;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-1px;background:none;border-left:none;border-right:none;border-top:none;}
+.tab.on{color:var(--color-text-primary);font-weight:500;border-bottom:2px solid var(--color-text-primary);}
+.panel{display:none;}.panel.on{display:block;}
+.ctrl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:1rem;}
+.ctrl label{font-size:12px;color:var(--color-text-secondary);white-space:nowrap;}
+input[type=number],input[type=text]{background:var(--color-background-primary);color:var(--color-text-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:5px 8px;font-size:13px;font-family:var(--font-sans);}
+input[type=number]:focus,input[type=text]:focus{outline:none;border-color:var(--color-border-primary);}
+button{background:var(--color-background-primary);color:var(--color-text-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:5px 12px;font-size:13px;cursor:pointer;font-family:var(--font-sans);}
+button:hover{background:var(--color-background-secondary);}
+.seg{display:inline-flex;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);overflow:hidden;}
+.seg button{border:none;border-radius:0;padding:5px 12px;font-size:12px;}
+.seg button.on{background:var(--color-background-secondary);color:var(--color-text-primary);font-weight:500;}
+.wrap{overflow-x:auto;margin-bottom:6px;}
+table{border-collapse:collapse;width:100%;}
+th{background:var(--color-background-secondary);font-weight:500;color:var(--color-text-secondary);font-size:11px;padding:5px 0;text-align:center;border:0.5px solid var(--color-border-tertiary);}
+td{border:0.5px solid var(--color-border-tertiary);padding:0;text-align:center;height:32px;}
+td.lbl{font-size:12px;font-weight:500;background:var(--color-background-secondary);color:var(--color-text-secondary);text-align:left;padding:0 8px;}
+td.ttl{font-size:13px;font-weight:500;background:var(--color-background-secondary);padding:0 8px;text-align:right;}
+td.ok{color:var(--color-text-success);}
+td.ng{color:var(--color-text-danger);}
+td.chk-cell{width:28px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);}
+td.chk-cell input[type=checkbox]{cursor:pointer;width:14px;height:14px;accent-color:var(--color-text-danger);}
+td input[type=number]{display:block;width:100%;height:100%;border:none;background:transparent;text-align:center;font-size:13px;color:var(--color-text-primary);outline:none;padding:0 6px;font-family:var(--font-mono);}
+td input[type=number]:focus{background:var(--color-background-info);}
+td.hi{background:var(--color-background-info);}
+td.locked{background:var(--color-background-secondary);}
+td.locked input[type=number]{color:var(--color-text-secondary);background:var(--color-background-secondary);}
+td.net-cell{color:var(--color-text-success);font-weight:500;font-family:var(--font-mono);font-size:13px;padding:0 8px;}
+td.lbl input[type=text]{text-align:left;font-family:var(--font-sans);font-size:12px;padding:0 8px;display:block;width:100%;height:100%;border:none;background:transparent;outline:none;color:var(--color-text-primary);}
+.del-btn{background:none;border:none;cursor:pointer;color:var(--color-text-secondary);font-size:14px;padding:0 8px;height:100%;width:100%;}
+.note{font-size:12px;color:var(--color-text-secondary);margin-top:6px;line-height:1.6;}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:1rem 0 0;}
+.card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px;}
+.card .cl{font-size:11px;color:var(--color-text-secondary);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card .cr{display:flex;align-items:center;justify-content:space-between;font-size:12px;margin-bottom:3px;color:var(--color-text-secondary);}
+.card .cr span:last-child{font-weight:500;color:var(--color-text-primary);font-family:var(--font-mono);}
+.card .cn{font-size:16px;font-weight:500;color:var(--color-text-success);margin-top:6px;border-top:0.5px solid var(--color-border-tertiary);padding-top:6px;font-family:var(--font-mono);}
+.card.sum{border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);}
+</style>
+</head>
+<body>
+<div class="container">
+<h1><i class="ti ti-chart-bar" style="font-size:15px;vertical-align:-2px;margin-right:6px;" aria-hidden="true"></i>マーケティング予算配分ツール</h1>
+
+<div class="tabs">
+  <button class="tab on" onclick="sw('a')">日別予算配分</button>
+  <button class="tab" onclick="sw('n')">グロス / ネット計算</button>
+</div>
+
+<div class="panel on" id="pa">
+  <div class="ctrl">
+    <label>日数</label>
+    <input type="number" id="dc" value="7" min="1" max="31" style="width:56px;">
+    <label>合計予算</label>
+    <input type="number" id="tv" value="1000000" min="0" style="width:130px;font-family:var(--font-mono);">
+    <label style="margin-left:4px;">表示</label>
+    <div class="seg">
+      <button class="on" id="br" onclick="sl('r')">横（行）</button>
+      <button id="bc" onclick="sl('c')">縦（列）</button>
+    </div>
+    <label>分配</label>
+    <div class="seg">
+      <button class="on" id="be" onclick="sd('e')">均等</button>
+      <button id="brt" onclick="sd('r')">比率維持</button>
+    </div>
+    <button onclick="build()" style="margin-left:auto;">再生成</button>
+  </div>
+  <div class="wrap" id="aw"></div>
+  <p class="note" id="an"></p>
+</div>
+
+<div class="panel" id="pn">
+  <div class="ctrl">
+    <label>通貨記号</label>
+    <div class="seg">
+      <button class="on" id="bj" onclick="sc('J')">¥</button>
+      <button id="bu" onclick="sc('U')">$</button>
+    </div>
+    <button onclick="addRow()"><i class="ti ti-plus" aria-hidden="true"></i> 媒体追加</button>
+    <button onclick="rn()" style="margin-left:auto;">再計算</button>
+  </div>
+  <div class="wrap">
+    <table>
+      <thead><tr>
+        <th style="width:28px;"></th>
+        <th style="text-align:left;min-width:130px;padding-left:8px;">媒体名</th>
+        <th style="min-width:120px;">グロス予算</th>
+        <th style="min-width:90px;">マージン率</th>
+        <th style="min-width:120px;">ネット予算</th>
+        <th style="width:32px;"></th>
+      </tr></thead>
+      <tbody id="nb"></tbody>
+      <tfoot id="nf"></tfoot>
+    </table>
+  </div>
+  <div class="cards" id="nc"></div>
+  <p class="note"><i class="ti ti-lock" style="font-size:13px;vertical-align:-1px;" aria-hidden="true"></i> チェックで行をロック。ネット予算が再分配から除外されます。　ネット = グロス × (1 − マージン率)</p>
+</div>
+</div>
+
+<script>
+let layout='r',dist='e',cur='J';
+let days=7,total=1000000,vals=[],base=[],locked=[];
+let rows=[
+  {n:'X（Twitter）',g:300000,m:20,lk:false},
+  {n:'Meta（FB/IG）',g:200000,m:20,lk:false},
+  {n:'YouTube',g:150000,m:15,lk:false},
+];
+function nv(v){return Math.round(v);}
+function pct(v){return Math.round(v*10)/10;}
+function sym(){return cur==='J'?'¥':'$';}
+function sw(t){
+  document.querySelectorAll('.tab').forEach((el,i)=>el.className='tab'+((['a','n'][i]===t)?' on':''));
+  document.querySelectorAll('.panel').forEach(el=>el.className='panel');
+  document.getElementById('p'+t).className='panel on';
+}
+function sl(v){layout=v;document.getElementById('br').className='seg button'+(v==='r'?' on':'');document.getElementById('bc').className='seg button'+(v==='c'?' on':'');renderA();}
+function sd(v){dist=v;document.getElementById('be').className='seg button'+(v==='e'?' on':'');document.getElementById('brt').className='seg button'+(v==='r'?' on':'');updNote();}
+function sc(v){cur=v;document.getElementById('bj').className='seg button'+(v==='J'?' on':'');document.getElementById('bu').className='seg button'+(v==='U'?' on':'');rn();}
+function build(){
+  days=Math.max(1,Math.min(31,parseInt(document.getElementById('dc').value)||7));
+  total=parseFloat(document.getElementById('tv').value)||1000000;
+  const b=total/days;
+  vals=Array.from({length:days},()=>b);
+  vals[days-1]=total-b*(days-1);
+  base=[...vals];locked=Array(days).fill(false);
+  renderA();updNote();
+}
+function updNote(){
+  document.getElementById('an').textContent='セルに数値を入力すると'+(dist==='e'?'残りのフリーな日に均等分配。':'元の比率を維持して残りに分配。')+'　チェックを入れたセルはロックされ再分配から除外されます。';
+}
+function renderA(){
+  const w=document.getElementById('aw');const t=document.createElement('table');
+  if(layout==='r'){
+    const hr=t.insertRow();addTH(hr,'',true);addTH(hr,'');
+    for(let d=0;d<days;d++)addTH(hr,'Day '+(d+1));
+    addTH(hr,'合計');
+    const row=t.insertRow();
+    const chkLbl=row.insertCell();chkLbl.className='lbl';chkLbl.style.cssText='font-size:11px;width:28px;';
+    const li=document.createElement('i');li.className='ti ti-lock';li.setAttribute('aria-hidden','true');li.style.fontSize='13px';chkLbl.appendChild(li);
+    addLbl(row,'予算');
+    for(let d=0;d<days;d++){const c=row.insertCell();c.id='cell-'+d;c.className=locked[d]?'locked':'';c.appendChild(mkInp(d));}
+    const tc=row.insertCell();tc.className='ttl';tc.id='at';
+    const chkRow=t.insertRow();
+    const chkHdr=chkRow.insertCell();chkHdr.className='lbl';chkHdr.colSpan=2;chkHdr.style.cssText='font-size:11px;color:var(--color-text-tertiary);';chkHdr.textContent='ロック';
+    for(let d=0;d<days;d++){const c=chkRow.insertCell();c.className='chk-cell';c.appendChild(mkChk(d));}
+    chkRow.insertCell().className='lbl';
+  }else{
+    const hr=t.insertRow();addTH(hr,'',true);addTH(hr,'日');addTH(hr,'予算');
+    for(let d=0;d<days;d++){
+      const row=t.insertRow();const cc=row.insertCell();cc.className='chk-cell';cc.appendChild(mkChk(d));
+      addLbl(row,'Day '+(d+1));const c=row.insertCell();c.id='cell-'+d;c.className=locked[d]?'locked':'';c.appendChild(mkInp(d));
+    }
+    const row=t.insertRow();row.insertCell().className='lbl';addLbl(row,'合計');
+    const tc=row.insertCell();tc.className='ttl';tc.id='at';
+  }
+  w.innerHTML='';w.appendChild(t);updTotal();
+}
+function addTH(row,txt,sm){const el=document.createElement('th');el.textContent=txt;if(sm)el.style.width='28px';row.appendChild(el);}
+function addLbl(row,txt){const c=row.insertCell();c.className='lbl';c.textContent=txt;}
+function mkChk(i){
+  const el=document.createElement('input');el.type='checkbox';el.checked=locked[i];el.setAttribute('aria-label','Day '+(i+1)+' ロック');
+  el.addEventListener('change',function(){locked[i]=this.checked;base=[...vals];const cell=document.getElementById('cell-'+i);if(cell)cell.className=locked[i]?'locked':'';updTotal();});
+  return el;
+}
+function mkInp(i){
+  const el=document.createElement('input');el.type='number';el.value=nv(vals[i]);el.dataset.i=i;
+  el.addEventListener('change',function(){
+    const idx=parseInt(this.dataset.i),v=parseFloat(this.value);if(isNaN(v))return;
+    vals[idx]=v;if(!locked[idx])base=[...vals];redist(idx);refInps(idx);updTotal();
+  });
+  return el;
+}
+function redist(fix){
+  const free=[...Array(days).keys()].filter(i=>i!==fix&&!locked[i]);
+  const lockedSum=vals.filter((_,i)=>locked[i]).reduce((a,b)=>a+b,0);
+  const rem=total-vals[fix]-lockedSum;if(free.length===0)return;
+  if(dist==='e'){const sh=rem/free.length;free.forEach((i,j)=>{vals[i]=j===free.length-1?rem-sh*(free.length-1):sh;});}
+  else{const bs=free.reduce((s,i)=>s+base[i],0);if(bs===0){free.forEach(i=>vals[i]=rem/free.length);}else{let ac=0;free.forEach((i,j)=>{if(j===free.length-1){vals[i]=rem-ac;}else{vals[i]=rem*(base[i]/bs);ac+=vals[i];}});}}
+}
+function refInps(sk){
+  document.querySelectorAll('#aw input[data-i]').forEach(el=>{
+    const i=parseInt(el.dataset.i);if(i!==sk)el.value=nv(vals[i]);
+    const cell=document.getElementById('cell-'+i);
+    if(cell){if(locked[i])cell.className='locked';else cell.className=i===sk?'hi':'';}
+  });
+}
+function updTotal(){
+  const el=document.getElementById('at');if(!el)return;
+  const s=nv(vals.reduce((a,b)=>a+b,0));const diff=s-nv(total);const ok=Math.abs(diff)<1;
+  el.className='ttl '+(ok?'ok':'ng');el.textContent=sym()+s+(ok?'  ✓':'  差異 '+sym()+diff);
+}
+function addRow(){rows.push({n:'新規媒体',g:100000,m:20,lk:false});rn();}
+function delRow(i){rows.splice(i,1);rn();}
+function rn(){
+  const body=document.getElementById('nb'),foot=document.getElementById('nf');body.innerHTML='';foot.innerHTML='';
+  rows.forEach((r,i)=>{
+    const netVal=r.g*(1-r.m/100);const tr=document.createElement('tr');tr.style.background=r.lk?'var(--color-background-secondary)':'';
+    tr.innerHTML=`<td class="chk-cell"><input type="checkbox" ${r.lk?'checked':''} onchange="rows[${i}].lk=this.checked;rn()" aria-label="${r.n} ロック"></td>
+      <td class="lbl" style="${r.lk?'color:var(--color-text-tertiary);':''}"><input type="text" value="${r.n}" onchange="rows[${i}].n=this.value" ${r.lk?'readonly style="pointer-events:none;"':''}></td>
+      <td class="${r.lk?'locked':''}"><input type="number" value="${nv(r.g)}" onchange="rows[${i}].g=parseFloat(this.value)||0;rn()" ${r.lk?'readonly':''} style="${r.lk?'color:var(--color-text-secondary);':''}"></td>
+      <td class="${r.lk?'locked':''}"><input type="number" value="${r.m}" min="0" max="100" step="0.1" style="width:54px;${r.lk?'color:var(--color-text-secondary);':''}" onchange="rows[${i}].m=parseFloat(this.value)||0;rn()" ${r.lk?'readonly':''}><span style="font-size:12px;color:var(--color-text-secondary);padding-right:6px;">%</span></td>
+      <td class="net-cell" style="${r.lk?'color:var(--color-text-secondary);':''}">${sym()}${nv(netVal)}</td>
+      <td><button class="del-btn" onclick="delRow(${i})" aria-label="削除">×</button></td>`;
+    body.appendChild(tr);
+  });
+  const tg=rows.reduce((s,r)=>s+r.g,0);const tn=rows.reduce((s,r)=>s+r.g*(1-r.m/100),0);const avg=tg>0?pct((tg-tn)/tg*100):0;
+  const fr=document.createElement('tr');
+  fr.innerHTML=`<th></th><th style="text-align:left;padding-left:8px;">合計</th><th style="font-family:var(--font-mono);">${sym()}${nv(tg)}</th><th style="font-size:11px;color:var(--color-text-secondary);">${avg}%<span style="font-size:10px;margin-left:3px;">(加重平均)</span></th><th class="net-cell" style="padding:0 8px;">${sym()}${nv(tn)}</th><th></th>`;
+  foot.appendChild(fr);renderCards(tg,tn,avg);
+}
+function renderCards(tg,tn,avg){
+  const el=document.getElementById('nc');el.innerHTML='';
+  rows.forEach(r=>{
+    const n2=nv(r.g*(1-r.m/100));const d=document.createElement('div');d.className='card';if(r.lk)d.style.opacity='0.6';
+    d.innerHTML=`<div class="cl">${r.lk?'<i class="ti ti-lock" style="font-size:11px;margin-right:3px;" aria-hidden="true"></i>':''}${r.n}</div>
+      <div class="cr"><span>グロス</span><span>${sym()}${nv(r.g)}</span></div>
+      <div class="cr"><span>マージン</span><span>${r.m}%</span></div>
+      <div class="cn">${sym()}${n2}</div>`;
+    el.appendChild(d);
+  });
+  const s=document.createElement('div');s.className='card sum';
+  s.innerHTML=`<div class="cl">全媒体合計</div><div class="cr"><span>グロス計</span><span>${sym()}${nv(tg)}</span></div><div class="cr"><span>平均マージン</span><span>${avg}%</span></div><div class="cn">${sym()}${nv(tn)}</div>`;
+  el.appendChild(s);
+}
+build();rn();
+</script>
+</body>
+</html>
