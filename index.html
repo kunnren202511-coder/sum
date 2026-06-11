@@ -46,7 +46,7 @@
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:var(--font-sans);background:var(--color-background-tertiary);color:var(--color-text-primary);min-height:100vh;padding:24px 16px;}
 .container{max-width:900px;margin:0 auto;background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);padding:24px;}
-h1{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:20px;padding-bottom:14px;border-bottom:0.5px solid var(--color-border-tertiary);}
+h1{font-size:15px;font-weight:500;margin-bottom:20px;padding-bottom:14px;border-bottom:0.5px solid var(--color-border-tertiary);}
 .tabs{display:flex;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.25rem;}
 .tab{padding:8px 18px;font-size:13px;cursor:pointer;color:var(--color-text-secondary);border-bottom:2px solid transparent;margin-bottom:-1px;background:none;border-left:none;border-right:none;border-top:none;}
 .tab.on{color:var(--color-text-primary);font-weight:500;border-bottom:2px solid var(--color-text-primary);}
@@ -84,7 +84,7 @@ td.lbl input[type=text]{text-align:left;font-family:var(--font-sans);font-size:1
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:1rem 0 0;}
 .card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px;}
 .card .cl{font-size:11px;color:var(--color-text-secondary);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.card .cr{display:flex;align-items:center;justify-content:space-between;font-size:12px;margin-bottom:3px;color:var(--color-text-secondary);}
+.card .cr{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;color:var(--color-text-secondary);}
 .card .cr span:last-child{font-weight:500;color:var(--color-text-primary);font-family:var(--font-mono);}
 .card .cn{font-size:16px;font-weight:500;color:var(--color-text-success);margin-top:6px;border-top:0.5px solid var(--color-border-tertiary);padding-top:6px;font-family:var(--font-mono);}
 .card.sum{border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);}
@@ -93,12 +93,10 @@ td.lbl input[type=text]{text-align:left;font-family:var(--font-sans);font-size:1
 <body>
 <div class="container">
 <h1>📊 マーケティング予算配分ツール</h1>
-
 <div class="tabs">
   <button class="tab on" onclick="sw('a')">日別予算配分</button>
   <button class="tab" onclick="sw('n')">グロス / ネット計算</button>
 </div>
-
 <div class="panel on" id="pa">
   <div class="ctrl">
     <label>日数</label>
@@ -121,7 +119,6 @@ td.lbl input[type=text]{text-align:left;font-family:var(--font-sans);font-size:1
   <div class="err" id="aerr"></div>
   <p class="note" id="an"></p>
 </div>
-
 <div class="panel" id="pn">
   <div class="ctrl">
     <label>通貨記号</label>
@@ -150,7 +147,6 @@ td.lbl input[type=text]{text-align:left;font-family:var(--font-sans);font-size:1
   <p class="note">ネット = グロス × (1 − マージン率)　チェックで行をロック。</p>
 </div>
 </div>
-
 <script>
 let layout='r',dist='e',cur='J';
 let days=7,total=1000000,vals=[],base=[],locked=[];
@@ -160,22 +156,16 @@ let rows=[
   {n:'YouTube',g:150000,m:15,lk:false},
 ];
 function sym(){return cur==='J'?'¥':'$';}
-
 function smartDist(freeIdxs,remaining){
-  const n=freeIdxs.length;
-  if(n===0)return null;
-  const base1000=Math.floor(remaining/n/1000)*1000;
-  let result=freeIdxs.map(()=>base1000);
-  let leftover=remaining-base1000*n;
+  const n=freeIdxs.length;if(n===0)return[];
+  const base1k=Math.floor(remaining/n/1000)*1000;
+  const result=freeIdxs.map(()=>base1k);
+  let leftover=remaining-base1k*n;
   let i=0;
-  while(leftover>=100&&i<n){
-    result[i]+=100;leftover-=100;i++;
-    if(i>=n)i=0;
-  }
+  while(leftover>=100){result[i]+=100;leftover-=100;i=(i+1)%n;}
   if(leftover>0)result[0]+=leftover;
   return result;
 }
-
 function sw(t){
   document.querySelectorAll('.tab').forEach((el,i)=>el.className='tab'+((['a','n'][i]===t)?' on':''));
   document.querySelectorAll('.panel').forEach(el=>el.className='panel');
@@ -184,44 +174,37 @@ function sw(t){
 function sl(v){layout=v;document.getElementById('br').className='seg button'+(v==='r'?' on':'');document.getElementById('bc').className='seg button'+(v==='c'?' on':'');renderA();}
 function sd(v){dist=v;document.getElementById('be').className='seg button'+(v==='e'?' on':'');document.getElementById('brt').className='seg button'+(v==='r'?' on':'');updNote();}
 function sc(v){cur=v;document.getElementById('bj').className='seg button'+(v==='J'?' on':'');document.getElementById('bu').className='seg button'+(v==='U'?' on':'');rn();}
-
 function build(){
   days=Math.max(1,Math.min(31,parseInt(document.getElementById('dc').value)||7));
   total=parseFloat(document.getElementById('tv').value)||1000000;
   locked=Array(days).fill(false);
   vals=smartDist([...Array(days).keys()],total);
-  base=[...vals];
-  renderA();updNote();showErr('');
+  base=[...vals];renderA();updNote();showErr('');
 }
 function updNote(){
-  document.getElementById('an').textContent='セルに数値を入力すると'+(dist==='e'?'残りのフリーな日に均等（1000円単位）分配。':'元の比率を維持して残りに分配。')+'　端数は100円単位で先頭セルに集約。チェックでロック。';
+  document.getElementById('an').textContent='セルに数値を入力すると'+(dist==='e'?'残りのフリーな日に均等（1000円単位）分配。':'元の比率を維持して残りに分配。')+'　端数は先頭フリーセルに集約（緑）。チェックでロック。';
 }
-function firstFreeIdx(){for(let i=0;i<days;i++)if(!locked[i])return i;return 0;}
-function isAdjCell(d){return!locked[d]&&d===firstFreeIdx()&&vals[d]%1000!==0;}
-
+function firstFreeIdx(){for(let i=0;i<days;i++)if(!locked[i])return i;return -1;}
+function isAdj(d){return!locked[d]&&d===firstFreeIdx()&&Math.round(vals[d])%1000!==0;}
 function renderA(){
   const w=document.getElementById('aw');const t=document.createElement('table');
   if(layout==='r'){
-    const hr=t.insertRow();
-    addTH(hr,'',28);addTH(hr,'');
+    const hr=t.insertRow();addTH(hr,'',28);addTH(hr,'');
     for(let d=0;d<days;d++)addTH(hr,'Day '+(d+1));
     addTH(hr,'合計');
     const row=t.insertRow();
     const cl=row.insertCell();cl.className='lbl';cl.style.cssText='font-size:11px;width:28px;';cl.textContent='🔒';
     addLbl(row,'予算');
-    for(let d=0;d<days;d++){const c=row.insertCell();c.id='cell-'+d;c.className=locked[d]?'locked':isAdjCell(d)?'adj':'';c.appendChild(mkInp(d));}
+    for(let d=0;d<days;d++){const c=row.insertCell();c.id='cell-'+d;c.className=locked[d]?'locked':isAdj(d)?'adj':'';c.appendChild(mkInp(d));}
     const tc=row.insertCell();tc.className='ttl';tc.id='at';
-    const cr=t.insertRow();
-    const ch=cr.insertCell();ch.className='lbl';ch.colSpan=2;ch.style.cssText='font-size:11px;color:var(--color-text-tertiary);';ch.textContent='ロック';
+    const cr=t.insertRow();const ch=cr.insertCell();ch.className='lbl';ch.colSpan=2;ch.style.cssText='font-size:11px;color:var(--color-text-tertiary);';ch.textContent='ロック';
     for(let d=0;d<days;d++){const c=cr.insertCell();c.className='chk-cell';c.appendChild(mkChk(d));}
     cr.insertCell().className='lbl';
   }else{
     const hr=t.insertRow();addTH(hr,'',28);addTH(hr,'日');addTH(hr,'予算');
     for(let d=0;d<days;d++){
-      const row=t.insertRow();
-      const cc=row.insertCell();cc.className='chk-cell';cc.appendChild(mkChk(d));
-      addLbl(row,'Day '+(d+1));
-      const c=row.insertCell();c.id='cell-'+d;c.className=locked[d]?'locked':isAdjCell(d)?'adj':'';c.appendChild(mkInp(d));
+      const row=t.insertRow();const cc=row.insertCell();cc.className='chk-cell';cc.appendChild(mkChk(d));
+      addLbl(row,'Day '+(d+1));const c=row.insertCell();c.id='cell-'+d;c.className=locked[d]?'locked':isAdj(d)?'adj':'';c.appendChild(mkInp(d));
     }
     const row=t.insertRow();row.insertCell().className='lbl';addLbl(row,'合計');
     const tc=row.insertCell();tc.className='ttl';tc.id='at';
@@ -241,8 +224,7 @@ function mkInp(i){
   el.addEventListener('change',function(){
     const idx=parseInt(this.dataset.i),v=parseFloat(this.value);if(isNaN(v))return;
     vals[idx]=v;if(!locked[idx])base=[...vals];
-    const err=redist(idx);
-    if(err){showErr(err);return;}
+    const err=redist(idx);if(err){showErr(err);return;}
     showErr('');refInps(idx);updTotal();
   });
   return el;
@@ -251,8 +233,8 @@ function redist(fix){
   const freeIdxs=[...Array(days).keys()].filter(i=>i!==fix&&!locked[i]);
   const lockedSum=vals.filter((_,i)=>locked[i]).reduce((a,b)=>a+b,0);
   const rem=total-vals[fix]-lockedSum;
-  if(rem<0)return '⚠ 入力値が大きすぎます。ロック済み＋入力値の合計が合計予算を超えています。';
-  if(freeIdxs.length===0){if(Math.abs(rem)>1)return '⚠ 分配先がありません。合計が'+sym()+total+'になるよう手動で調整してください。';return null;}
+  if(rem<0)return'⚠ 入力値が大きすぎます。合計予算 '+sym()+total+' を超えています。';
+  if(freeIdxs.length===0){if(Math.abs(rem)>0.5)return'⚠ 分配先がありません（差異: '+sym()+Math.round(rem)+'）';return null;}
   if(dist==='e'){
     const d=smartDist(freeIdxs,rem);freeIdxs.forEach((idx,j)=>vals[idx]=d[j]);
   }else{
@@ -260,7 +242,7 @@ function redist(fix){
     const raw=bs===0?freeIdxs.map(()=>rem/freeIdxs.length):freeIdxs.map(i=>rem*(base[i]/bs));
     const rounded=raw.map(v=>Math.floor(v/1000)*1000);
     let leftover=rem-rounded.reduce((a,b)=>a+b,0);
-    for(let k=0;k<freeIdxs.length&&leftover>=100;k++){rounded[k]+=100;leftover-=100;}
+    let ki=0;while(leftover>=100){rounded[ki]+=100;leftover-=100;ki=(ki+1)%freeIdxs.length;}
     if(leftover>0)rounded[0]+=leftover;
     freeIdxs.forEach((idx,j)=>vals[idx]=rounded[j]);
   }
@@ -271,13 +253,15 @@ function refInps(sk){
   document.querySelectorAll('#aw input[data-i]').forEach(el=>{
     const i=parseInt(el.dataset.i);if(i!==sk)el.value=Math.round(vals[i]);
     const cell=document.getElementById('cell-'+i);
-    if(cell){if(locked[i])cell.className='locked';else if(i===sk)cell.className='hi';else cell.className=isAdjCell(i)?'adj':'';}
+    if(cell){if(locked[i])cell.className='locked';else if(i===sk)cell.className='hi';else cell.className=isAdj(i)?'adj':'';}
   });
 }
 function updTotal(){
   const el=document.getElementById('at');if(!el)return;
-  const s=Math.round(vals.reduce((a,b)=>a+b,0));const diff=s-Math.round(total);const ok=Math.abs(diff)<1;
-  el.className='ttl '+(ok?'ok':'ng');el.textContent=sym()+s+(ok?'  ✓':'  差異 '+sym()+diff);
+  const s=Math.round(vals.reduce((a,b)=>a+b,0)*100)/100;
+  const diff=Math.round((s-total)*100)/100;const ok=Math.abs(diff)<0.5;
+  el.className='ttl '+(ok?'ok':'ng');
+  el.textContent=sym()+Math.round(s)+(ok?'  ✓':'  差異 '+sym()+diff);
 }
 function addRow(){rows.push({n:'新規媒体',g:100000,m:20,lk:false});rn();}
 function delRow(i){rows.splice(i,1);rn();}
